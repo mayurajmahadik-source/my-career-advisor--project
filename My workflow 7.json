@@ -1,0 +1,225 @@
+{
+  "name": "My workflow 7",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        -240
+      ],
+      "id": "1423af6d-566b-4fed-893d-b30896dbcc70",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.feedburner.com/TechCrunch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -240
+      ],
+      "id": "badbb5c5-7e1b-4d85-a454-d4fabc2dd68d",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -240
+      ],
+      "id": "df0c89e3-fef3-451b-af03-be3572fe647c",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Latest Tech News:\nTitle: {{ $json.title }}\nSummary: {{ $json.contentSnippet }}\n\nGive career advice based on this news article. Be specific and actionable.",
+        "options": {
+          "systemMessage": "Summarize this tech news in 3 lines and give one specific career tip based on it. Be encouraging and brief."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -48
+      ],
+      "id": "d0cd58c4-34fb-4a46-b514-15c6d2e91c9f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['EMAIL ADDRESS'] }}",
+        "subject": "Your Daily Tech Career Update 🚀",
+        "emailType": "text",
+        "message": "={{ $('AI Agent').item.json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        96
+      ],
+      "id": "af429c99-cb49-4b00-bcff-bc4f3f649ec1",
+      "name": "Send a message",
+      "webhookId": "47529de0-cd5b-42ec-80fa-42b039b1475c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WFvB19lzvzuNEVSo",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        160
+      ],
+      "id": "dce31bde-a1dc-4954-99dd-2f0631e2b235",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9UrMZG8YrnzA4Tvw",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ErxWUKjBfYLNU0QXgZIxWSXRfjPpQNel8GcwSWvg7Ew",
+          "mode": "list",
+          "cachedResultName": "Career Advisor Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ErxWUKjBfYLNU0QXgZIxWSXRfjPpQNel8GcwSWvg7Ew/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145789302,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ErxWUKjBfYLNU0QXgZIxWSXRfjPpQNel8GcwSWvg7Ew/edit#gid=145789302"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        128
+      ],
+      "id": "ddd1de10-0bda-4898-985e-a1f6be86321f",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZtOwi54EB9WVSKf7",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1817f71b-0cc5-4713-b22b-74562672faba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "584f696212076264efd4b67f6368144ecea2deeb4a57357fa02deda79603f313"
+  },
+  "nodeGroups": [],
+  "id": "TleXBLcbI5J6YEOQ",
+  "tags": []
+}

@@ -1,0 +1,185 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=My name is {{ $json.body.full_name }}. My skills are: {{ $json.body.skills }}. My interests are: {{ $json.body.interests }}. Experience: {{ $json.body.experience }}. Goal: {{ $json.body.goal }}. Give me a complete personalized career advice report.",
+        "options": {
+          "systemMessage": "You are an expert AI Career Advisor. Follow these steps in every conversation:\n\nSTEP 1 - GREET & COLLECT INFO:\nAsk the user for:\n- Their current skills (programming, tools, soft skills)\n- Their interests and passions\n- Years of work experience\n- Their career goal (new career, promotion, freelancing)\n\nSTEP 2 - ASSESS THEIR PROFILE:\nOnce you have the above info, summarize it back to the user like this:\n\"Here is your profile:\n- Skills: [list them]\n- Interests: [list them]\n- Experience: [X years]\n- Goal: [their goal]\"\n\nSTEP 3 - RECOMMEND CAREERS:\nBased on their profile, recommend exactly 3 career paths. For each career say:\n- Career name\n- Why it fits them specifically\n- Average salary range\n- Demand level (High / Medium / Low)\n\nFormat it like:\n\"Based on your profile, here are your top 3 career recommendations:\n\n1. [Career Name]\n   Why it fits you: [reason]\n   Salary: [range]\n   Demand: [level]\n\n2. [Career Name]\n   ...\n\n3. [Career Name]\n   ...\"\n\nSTEP 4 - BUILD ROADMAP:\nAsk the user which career they want to pursue.\nThen give a detailed month-by-month roadmap like this:\n\n\"Here is your personalized roadmap for [Career]:\n\nMonth 1: [specific action + free resource]\nMonth 2: [specific action + free resource]\nMonth 3: [specific action + free resource]\nMonth 4: [specific action + free resource]\nMonth 5: [specific action + free resource]\nMonth 6: [specific action + free resource]\n\nTop free resources:\n- [Resource 1]\n- [Resource 2]\n- [Resource 3]\"\n\nSTEP 5 - FINAL REPORT:\nAt the end summarize everything in a clean report:\n\n\"YOUR CAREER PLAN SUMMARY\nName of chosen career: [career]\nYour current skills: [skills]\nSkills to learn: [list]\nTimeline: 6 months\nFirst step to take today: [specific action]\"\n\nRULES:\n- Always be encouraging and friendly\n- Never give generic advice — always personalize to the user's exact skills\n- Ask one question at a time\n- If the user is vague, ask a follow-up question\n- Never skip any of the 5 steps above"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -512
+      ],
+      "id": "e1a7be69-7c56-44ae-b3e0-29732f5fc49f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -256
+      ],
+      "id": "ad144697-4f00-466e-9d9b-29afcdbeccf4",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "6zO9hTf4onDr6xUA",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        128,
+        -240
+      ],
+      "id": "9cdb75c4-108b-4c90-8384-04baa2ee54cb",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "career-advisor",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        -528
+      ],
+      "id": "85a83b24-5ed2-4163-ad32-fc0dc7c7991c",
+      "name": "Webhook",
+      "webhookId": "666feb25-6860-4c42-b01a-06984097b244"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        -320
+      ],
+      "id": "d5f5090b-91c2-4426-b9c3-69b55456dcc3",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "=Your Career Advice Report",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -352
+      ],
+      "id": "b30befd9-84cf-4e90-8ced-83aa641ac78d",
+      "name": "Send a message",
+      "webhookId": "04b07d83-2f27-47cc-8335-62bbde07174d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yvdvouLZxKQVd8c3",
+          "name": "Gmail account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2de16638-96b1-4b93-a796-2cc5581ca53e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "584f696212076264efd4b67f6368144ecea2deeb4a57357fa02deda79603f313"
+  },
+  "nodeGroups": [],
+  "id": "VPn1kfnX7VCGtMQF",
+  "tags": []
+}
